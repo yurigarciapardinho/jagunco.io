@@ -1,12 +1,13 @@
-## Jagunco 1.1.1
+## Jagunco 1.1.2
 
-- Provisionamento, backup e restauração usam conexão autenticada por TCP
-  local, sem depender do caminho padrão do socket Unix do MySQL.
-- A aceitação de instalação exercita um socket de servidor diferente do
-  padrão e repete backup, restauração e preservação de identidades.
-- Runtime principal Node 26.13.1; compatibilidade Node 24.22.3.
+- Atualiza o servidor WebSocket para `ws 8.23.4`, que corrige o
+  [CVE-2026-140009](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+- Atualiza `dotenv` para 18.0.10 e `msgpack-lite` para 0.2.2.
+- Alinha o Playwright 1.65.0 à imagem usada no build e atualiza as
+  Actions de Buildx e atestação.
+- Mantém Node 26.13.1 como runtime principal e Node 24.22.3 na matriz
+  de compatibilidade.
 
-Esta é uma correção dos scripts de operação da versão 1.1.0. Os contratos
-persistentes e o comportamento do jogo são preservados. Os manifestos,
-SBOM e proveniência identificam a imagem exata publicada. A criação da
-release não implanta mudanças em produção.
+A instalação e a atualização usam a imagem por digest registrada em
+`game-manifest.json`. A publicação desta release é independente da
+implantação na EC2.

@@ -15,6 +15,7 @@ function collect(directory) {
     }
 }
 collect(path.join(ROOT, "server"));
+files.push(path.join(ROOT, "tools", "client-gamepad.test.mjs"));
 files.sort();
 if (!files.length) {
     console.error("No server tests found.");

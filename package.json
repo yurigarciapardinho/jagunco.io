@@ -1,7 +1,7 @@
 {
   "name": "jagunco-io",
   "private": true,
-  "version": "1.1.2",
+  "version": "1.2.0",
   "scripts": {
     "build": "node scripts/build-clone.mjs",
     "build:official": "node tools/build-official-client.mjs",
@@ -11,6 +11,7 @@
     "test": "node scripts/test-server.mjs",
     "test:server": "node scripts/test-server.mjs",
     "verify": "node scripts/verify-authoritative.mjs",
+    "verify:gamepad": "node scripts/verify-gamepad.mjs",
     "verify:mobile": "node scripts/verify-mobile.mjs",
     "format": "prettier --write .",
     "verify:admin": "node scripts/verify-admin-session.mjs",
@@ -25,7 +26,7 @@
     "drizzle-orm": "^0.45.1",
     "express": "^5.3.0",
     "msgpack-lite": "^0.2.2",
-    "mysql2": "^3.14.1",
+    "mysql2": "^3.25.0",
     "nipplejs": "^1.0.4",
     "ws": "^8.23.4"
   },

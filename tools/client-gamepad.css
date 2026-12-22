@@ -1,0 +1,191 @@
+.jg-pad-focus {
+  outline: 3px solid var(--jg-straw-light) !important;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--jg-rust-dark) !important;
+  border-radius: 7px;
+  scroll-margin: 6px;
+}
+#menuNav a.jg-pad-focus,
+.settingRadio.jg-pad-focus,
+#settingsLinks a.jg-pad-focus,
+.storeItem.jg-pad-focus {
+  background: var(--jg-sand);
+  color: var(--jg-outline);
+}
+.jg-pad-hint:not([hidden]) {
+  position: fixed;
+  z-index: 10000;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--jg-parchment);
+  background: rgba(43, 26, 16, 0.93);
+  padding: 8px 14px;
+  pointer-events: none;
+  width: max-content;
+  max-width: 90vw;
+  font:
+    600 clamp(12px, 1.1vw, 16px)/1.5 system-ui,
+    sans-serif;
+}
+.jg-pad-hint span {
+  white-space: nowrap;
+}
+.jg-pad-hint kbd,
+.jg-pad-panel kbd {
+  background: var(--jg-straw-light);
+  color: var(--jg-outline);
+  padding: 2px 7px;
+  font:
+    800 0.95em system-ui,
+    sans-serif;
+  border-radius: 7px;
+}
+.jg-pad-shortcuts {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.jg-pad-button {
+  flex: 1;
+  min-height: 36px;
+  border: none;
+  border-radius: 7px;
+  padding: 6px 12px;
+  background: var(--jg-leather-dark);
+  color: var(--jg-parchment);
+  cursor: pointer;
+  font:
+    600 15px/1.4 system-ui,
+    sans-serif;
+}
+.jg-pad-button:hover {
+  background: var(--jg-leather);
+}
+.jg-pad-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#mainMenu .jg-pad-shortcuts button:first-child {
+  display: none;
+}
+.jg-pad-panel[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: auto;
+  box-sizing: border-box;
+  padding: 18px;
+  width: min(440px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 3px solid var(--jg-leather);
+  border-radius: 16px;
+  background: var(--jg-parchment);
+  color: var(--jg-outline);
+  font:
+    500 16px/1.4 system-ui,
+    sans-serif;
+  text-align: left;
+  pointer-events: auto;
+}
+.jg-pad-panel::backdrop {
+  background: rgba(25, 15, 8, 0.65);
+}
+.jg-pad-panel header,
+.jg-pad-panel section button,
+.jg-pad-zone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.jg-pad-panel header button,
+.jg-pad-zone button {
+  flex: none;
+}
+.jg-pad-panel strong {
+  font-size: 22px;
+}
+.jg-pad-panel small {
+  color: var(--jg-leather-dark);
+  overflow-wrap: anywhere;
+}
+.jg-pad-panel section {
+  overflow: auto;
+  min-height: 90px;
+  overscroll-behavior: contain;
+  padding: 0 5px 5px;
+}
+.jg-pad-panel h3 {
+  margin: 10px 0 2px;
+  font-size: 18px;
+}
+.jg-pad-panel section > button {
+  width: 100%;
+  margin: 6px 0;
+}
+.jg-pad-zone {
+  margin: 14px 0;
+}
+.jg-pad-note {
+  color: var(--jg-rust-dark);
+  font-weight: 700;
+  font-size: 14px;
+}
+.jg-pad-item p {
+  margin: 4px 0;
+}
+.storeTab.jg-pad-tab {
+  color: var(--jg-straw-light);
+  box-shadow: inset 0 -3px var(--jg-straw-light);
+}
+.jg-pad-name[open] {
+  width: min(570px, 96vw);
+}
+.jg-pad-name output {
+  background: var(--jg-sand);
+  border-radius: 8px;
+  text-align: center;
+  font-size: 18px;
+  padding: 8px;
+  white-space: pre-wrap;
+}
+.jg-pad-grid,
+.jg-pad-commands {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+.jg-pad-commands {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.jg-pad-name .jg-pad-button {
+  padding: 4px;
+  min-width: 0;
+}
+.jg-pad-name header button {
+  padding: 4px 8px;
+}
+.jg-pad-grid button {
+  font-size: 18px;
+}
+.jg-pad-commands button:last-child {
+  background: var(--jg-caatinga-dark);
+}
+@media (max-width: 480px) {
+  .jg-pad-name[open] {
+    padding: 9px;
+  }
+  .jg-pad-grid {
+    gap: 2px;
+  }
+  .jg-pad-commands button {
+    font-size: 13px;
+  }
+}

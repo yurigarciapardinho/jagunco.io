@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyJaguncoRendererPatch } from "./jagunco-renderer-patch.mjs";
 import { patchCaveClient } from "./cave-renderer-patch.mjs";
+import { patchGamepadClient } from "./gamepad-client-patch.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(ROOT, "client-official/source");
@@ -443,7 +444,8 @@ function main() {
 
     const bundle = fs.readFileSync(path.join(SRC, files.index), "utf8");
     const patched = applyJaguncoRendererPatch(patchCaveClient(patchAdminPanel(patchDeterministicSeal(patchBundle(bundle)))));
-    fs.writeFileSync(path.join(ASSETS, files.index), patched);
+    fs.writeFileSync(path.join(ASSETS, files.index), patchGamepadClient(patched));
+    fs.copyFileSync(path.join(ROOT, "tools/client-gamepad.mjs"), path.join(ASSETS, "jagunco-gamepad.mjs"));
     fs.copyFileSync(path.join(SRC, files.vendor), path.join(ASSETS, files.vendor));
     // main.css saved before this bundle doesn't style its newer parts (settings popup, chat,
     // look and shop editors...): append client-official/page-parts.css until it's re-saved
@@ -453,6 +455,7 @@ function main() {
         console.log("  main.css predates the bundle: appended client-official/page-parts.css");
     }
     css += "\n/* Jagunco.io identity: keep after every reference style */\n" + fs.readFileSync(path.join(ROOT, "client-official/jagunco.css"), "utf8");
+    css += "\n" + fs.readFileSync(path.join(ROOT, "tools/client-gamepad.css"), "utf8");
     fs.writeFileSync(path.join(ASSETS, "main.css"), css);
     fs.copyFileSync(path.join(SRC, "howler.core.min.js"), path.join(ASSETS, "howler.core.min.js"));
     fs.copyFileSync(path.join(ROOT, "client-official/shim.js"), path.join(ASSETS, "shim.js"));

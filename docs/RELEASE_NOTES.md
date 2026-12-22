@@ -1,13 +1,18 @@
-## Jagunco 1.1.2
+## Jagunco 1.2.0
 
-- Atualiza o servidor WebSocket para `ws 8.23.4`, que corrige o
-  [CVE-2026-140009](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
-- Atualiza `dotenv` para 18.0.10 e `msgpack-lite` para 0.2.2.
-- Alinha o Playwright 1.65.0 à imagem usada no build e atualiza as
-  Actions de Buildx e atestação.
-- Mantém Node 26.13.1 como runtime principal e Node 24.22.3 na matriz
-  de compatibilidade.
+- Controles com mapeamento padrão do navegador podem mover, mirar,
+  atacar, construir e trocar de item durante a partida.
+- O direcional e o analógico esquerdo navegam pelos menus. A confirma,
+  B volta e Menu abre as configurações ou retorna à partida.
+- Y abre a loja. LB e RB alternam chapéus e acessórios quando há abas.
+  O jogador vê os detalhes e o preço antes de confirmar uma compra.
+- A tela inicial oferece um teclado virtual para o nome do jogador.
+- As dicas acompanham os botões configurados. O jogo salva no navegador
+  os mapas da partida e dos menus e a zona morta dos analógicos.
+- O jogador pode alternar entre controle, teclado e mouse na partida.
+  Ao desconectar ou perder o foco, o jogo solta os comandos do controle.
 
-A instalação e a atualização usam a imagem por digest registrada em
-`game-manifest.json`. A publicação desta release é independente da
-implantação na EC2.
+O Flydigi Vader 4 foi validado no Pop!_OS. O suporte depende de o navegador
+reconhecer o mapeamento padrão da Gamepad API.
+
+A instalação usa a imagem por digest registrada em `game-manifest.json`.

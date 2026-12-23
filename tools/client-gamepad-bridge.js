@@ -77,13 +77,22 @@ function jaguncoSamplePad() {
   const play = !!(Z && y?.alive && !surface && Fr() && !Sg());
   const retryMove = jaguncoPadMovePending;
   jaguncoPadMovePending = false;
-  jaguncoPad.update(devices, { canPlay: play, canMenu: play, surface });
+  jaguncoPad.update(devices, {
+    canPlay: play,
+    canMenu: play,
+    canUpgrade: play && jaguncoPadUi.upgrades.available(),
+    surface,
+  });
   if (retryMove && !jaguncoPadMovePending) jaguncoFlushPadMove();
   if (!jaguncoPad.device) jaguncoPadUi.idle();
   else jaguncoPadUi.render(jaguncoPad.device);
 }
 
 function jaguncoPadAction(action) {
+  if (action === "upgrades") {
+    jaguncoPadUi.upgrades.open();
+    return;
+  }
   if (action === "shop") {
     fu();
     return;

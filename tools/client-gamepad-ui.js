@@ -249,6 +249,7 @@ function jaguncoCreatePadUi() {
       stamp = "";
     },
   });
+  const upgrades = jaguncoCreatePadUpgrades({ create, profile, mark, hint });
   function surface() {
     if (keyboard.open) return "nickname";
     if (settings.open) return capture ? "capture" : "config";
@@ -264,6 +265,7 @@ function jaguncoCreatePadUi() {
     if (block(nt)) return "shop";
     if (Ll()) return "menu-" + _l;
     if (Sg()) return "other";
+    if (upgrades.choosing()) return "upgrades";
     return "";
   }
   function back(s, all = false) {
@@ -414,6 +416,10 @@ function jaguncoCreatePadUi() {
       (s === "dialog" && Ds() && action !== "back" && action !== "menu")
     )
       return;
+    if (s === "upgrades") {
+      upgrades.handle(action);
+      return;
+    }
     if (action === "menu" || action === "back") {
       back(s, action === "menu");
       return;
@@ -472,6 +478,8 @@ function jaguncoCreatePadUi() {
     active = true;
   }
   function idle() {
+    upgrades.close();
+    upgrades.showGuide(false);
     if (active) {
       active = false;
       mark();
@@ -481,6 +489,8 @@ function jaguncoCreatePadUi() {
     }
   }
   function exit() {
+    upgrades.close();
+    upgrades.showGuide(false);
     if (keyboard.open) keyboard.cancel();
     if (settings.open) closePanel();
     if (detail) closeItem();
@@ -503,7 +513,15 @@ function jaguncoCreatePadUi() {
         ? "Comer"
         : "Construir"
       : "Atacar";
-    const tag = [s, mode, jaguncoStoreVersion, Dr].join("/");
+    upgrades.showGuide(!s);
+    upgrades.placeHint(!s);
+    const tag = [s, mode, jaguncoStoreVersion, Dr, upgrades.version].join("/");
+    if (s === "upgrades") {
+      hint.hidden = true;
+      upgrades.render();
+      stamp = tag;
+      return;
+    }
     if (stamp === tag) return;
     stamp = tag;
     if (s !== previousSurface) {
@@ -587,7 +605,7 @@ function jaguncoCreatePadUi() {
     if (capture) cancelCapture();
     refresh();
   });
-  return { surface, activate, idle, render, profile, handle, exit };
+  return { surface, activate, idle, render, profile, handle, exit, upgrades };
 }
 
 // Edit a draft only. The native join handler still validates the final name.
@@ -674,5 +692,198 @@ function jaguncoNameKeyboard({ create, button, profile, field, done }) {
     show,
     move,
     cancel,
+  };
+}
+
+// Keep the original upgrade cards and trusted pointer/touch handlers. The
+// focused view moves those cards into a panel while the controller owns it.
+function jaguncoCreatePadUpgrades({ create, profile, mark, hint }) {
+  const panel = create("section", kn.parentElement, "", "jg-pad-upgrade");
+  panel.setAttribute("aria-label", "Evoluções");
+  const heading = create("strong", panel, "", "jg-pad-upgrade-count");
+  const info = create("div", panel, "", "jg-pad-upgrade-info");
+  info.setAttribute("aria-live", "polite");
+  const name = create("strong", info);
+  const description = create("p", info, "", "jg-pad-upgrade-desc");
+  const help = create("div", panel, "", "jg-pad-upgrade-help");
+  create("span", help, "Direcional / analógico");
+  const confirm = create("span", help);
+  const confirmButton = create("kbd", confirm);
+  confirm.append(" Escolher");
+  const cancel = create("span", help);
+  const cancelButton = create("kbd", cancel);
+  cancel.append(" Voltar");
+  const guide = create("span", panel, "", "jg-pad-upgrade-guide");
+  const entries = new WeakMap();
+  let engaged = false,
+    version = 0,
+    activeCard,
+    displayedCard,
+    pendingUntil = 0,
+    guideShown = false,
+    pendingLayout = false;
+
+  function available() {
+    return !!(
+      Z &&
+      y?.alive &&
+      kn.style.display === "block" &&
+      kn.firstElementChild
+    );
+  }
+  function cards() {
+    return Array.from(kn.children).filter(card => entries.has(card));
+  }
+  function register(card, item, nativeSelect) {
+    const select = () => {
+      if (
+        !available() ||
+        !kn.contains(card) ||
+        performance.now() < pendingUntil
+      )
+        return;
+      pendingUntil = performance.now() + 1200;
+      nativeSelect();
+    };
+    entries.set(card, { item, select });
+    card.setAttribute("aria-label", item.name);
+    return select;
+  }
+  // Move only while the controller menu is open. CSS and placement of the
+  // native mouse/touch HUD therefore stay in effect when it is closed.
+  const originalParent = kn.parentNode;
+  const afterCards = kn.nextSibling;
+  function placeCards() {
+    if (engaged || pendingLayout) {
+      if (kn.parentNode !== panel) info.before(kn);
+    } else if (kn.parentNode === panel) {
+      originalParent.insertBefore(kn, afterCards);
+    }
+    panel.classList.toggle("is-open", engaged);
+    panel.classList.toggle("is-pending", pendingLayout && !engaged);
+  }
+  function close() {
+    if (!engaged) return;
+    engaged = false;
+    placeCards();
+    displayedCard = null;
+    mark();
+    et();
+    Du();
+  }
+  function open() {
+    if (!available() || engaged) return;
+    engaged = true;
+    et();
+    pendingLayout = true;
+    placeCards();
+    activeCard = kn.contains(activeCard) ? activeCard : cards()[0];
+    render();
+  }
+  function refresh() {
+    version++;
+    pendingUntil = 0;
+    activeCard = displayedCard = null;
+    if (!available()) {
+      close();
+      showGuide(false);
+    } else {
+      updatePrompt();
+    }
+  }
+  function updatePrompt() {
+    const message = (guideShown ? "↑ " : "") + "Evoluções · " + y.upgradePoints;
+    if (guide.textContent !== message) guide.textContent = message;
+  }
+  function showGuide(playing) {
+    const hasChoices = available();
+    const visible = playing && hasChoices && !engaged;
+    // Keep the cards in place when the player reaches for the mouse.
+    const keepLayout = hasChoices && (pendingLayout || visible);
+    if (guideShown === visible && pendingLayout === keepLayout) return;
+    guideShown = visible;
+    if (hasChoices) updatePrompt();
+    if (pendingLayout !== keepLayout) {
+      pendingLayout = keepLayout;
+      placeCards();
+      Du();
+    }
+  }
+  function placeHint(playing) {
+    const target =
+      playing && pendingLayout && available() ? panel : document.body;
+    if (hint.parentElement === target) return;
+    if (target === panel) panel.prepend(hint);
+    else target.append(hint);
+  }
+  function render() {
+    if (!engaged) return;
+    if (!available()) {
+      close();
+      return;
+    }
+    activeCard = kn.contains(activeCard) ? activeCard : cards()[0];
+    if (activeCard && displayedCard !== activeCard) {
+      displayedCard = activeCard;
+      const { item } = entries.get(activeCard);
+      const title = item.name;
+      heading.textContent = "Evoluções · " + y.upgradePoints;
+      name.textContent = title.charAt(0).toUpperCase() + title.slice(1);
+      description.textContent = item.desc || "";
+      mark(activeCard);
+      confirmButton.textContent = padNames[profile.ui.accept];
+      cancelButton.textContent = padNames[profile.ui.back];
+    }
+  }
+  function handle(action) {
+    if (action === "back" || action === "menu") {
+      close();
+      return;
+    }
+    if (action === "accept") {
+      entries.get(activeCard)?.select();
+      return;
+    }
+    if (!["up", "down", "left", "right"].includes(action) || !activeCard)
+      return;
+    // Follow the rendered grid, including after a resize or line wrap. Keep
+    // focus on an edge if there is no tile in the requested direction.
+    const horizontal = action === "left" || action === "right";
+    const sign = action === "left" || action === "up" ? -1 : 1;
+    const origin = activeCard.getBoundingClientRect();
+    let next,
+      best = Infinity;
+    for (const card of cards()) {
+      const target = card.getBoundingClientRect();
+      const dx = target.x + target.width / 2 - origin.x - origin.width / 2;
+      const dy = target.y + target.height / 2 - origin.y - origin.height / 2;
+      const along = (horizontal ? dx : dy) * sign;
+      const across = Math.abs(horizontal ? dy : dx);
+      if (along < 3 || (horizontal && across > origin.height / 2)) continue;
+      const score = horizontal ? along : along * 2 + across;
+      if (score < best) {
+        next = card;
+        best = score;
+      }
+    }
+    if (next) {
+      activeCard = next;
+      render();
+    }
+  }
+  return {
+    available,
+    register,
+    refresh,
+    open,
+    close,
+    showGuide,
+    placeHint,
+    render,
+    handle,
+    choosing: () => engaged && available(),
+    get version() {
+      return version;
+    },
   };
 }

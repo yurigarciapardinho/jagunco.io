@@ -43,6 +43,14 @@ export function patchGamepadClient(source) {
     ["o", 'Li=o.checked,Je("camera_lock",Li?"true":"false")'],
   ];
   const patches = [
+    [
+      's.onclick=u.checkTrusted(function(){H.send("H",a)}),u.hookTouchEvents(s)',
+      's.onclick=u.checkTrusted(jaguncoPadUi.upgrades.register(s,N.weapons[a]||N.list[a-N.weapons.length],function(){H.send("H",a)})),u.hookTouchEvents(s)',
+    ],
+    [
+      "function Nu(e,t){y&&(Kg(e,t),Du())}",
+      "function Nu(e,t){y&&(Kg(e,t),jaguncoPadUi.upgrades.refresh(),Du())}",
+    ],
     ...options.map(([node, body]) => {
       const fn =
         "function(" +

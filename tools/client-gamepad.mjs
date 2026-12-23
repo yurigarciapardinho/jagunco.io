@@ -124,7 +124,13 @@ export function createGamepadInput({
 
   function update(
     devices,
-    { canPlay, canMenu, surface = "", now = performance.now() }
+    {
+      canPlay,
+      canMenu,
+      canUpgrade = false,
+      surface = "",
+      now = performance.now(),
+    }
   ) {
     const STICK_ENTER = profile.zone / 100,
       STICK_EXIT = STICK_ENTER * 0.75;
@@ -220,6 +226,9 @@ export function createGamepadInput({
     } else if (canMenu && rising(9)) {
       clearPlay();
       onAction("menu");
+    } else if (canPlay && canUpgrade && playArmed && rising(12)) {
+      clearPlay();
+      onAction("upgrades");
     } else if (canPlay && playArmed && rising(profile.play.shop)) {
       clearPlay();
       onAction("shop");

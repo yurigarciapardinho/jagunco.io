@@ -252,3 +252,42 @@ test("custom trigger hysteresis, independent menu binding and stick threshold", 
   step("config");
   assert.deepEqual(ops, [true, false, "accept"]);
 });
+
+test("upgrade shortcut releases gameplay and requires neutral input on return", () => {
+  const { pad, input, set, events } = setup();
+  const update = (surface = "", canUpgrade = true) =>
+    input.update([pad], {
+      canPlay: !surface,
+      canMenu: !surface,
+      canUpgrade,
+      surface,
+    });
+  set(12, 1);
+  update("", false);
+  assert.equal(events.length, 0);
+  set(12, 0);
+  set(7, 1);
+  pad.axes[0] = 1;
+  update();
+  assert.equal(input.attacking, true);
+  assert.equal(input.move, 0);
+  set(12, 1);
+  update();
+  assert.deepEqual(events.slice(-3), [
+    ["move", null],
+    ["attack", false],
+    ["action", "upgrades"],
+  ]);
+  update("upgrades");
+  set(12, 0);
+  update("upgrades");
+  update();
+  assert.equal(input.attacking, false);
+  assert.equal(input.move, null);
+  set(7, 0);
+  pad.axes[0] = 0;
+  update();
+  set(7, 1);
+  update();
+  assert.equal(input.attacking, true);
+});

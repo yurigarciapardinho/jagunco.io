@@ -189,3 +189,172 @@
     font-size: 13px;
   }
 }
+
+.jg-pad-upgrade {
+  display: none;
+}
+.jg-pad-upgrade.is-open,
+.jg-pad-upgrade.is-pending {
+  position: absolute;
+  display: grid;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+}
+.jg-pad-upgrade.is-pending {
+  top: 82px;
+  width: min(740px, calc(100% - 180px));
+  justify-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.jg-pad-upgrade.is-pending .jg-pad-upgrade-guide {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--jg-straw-light);
+  color: var(--jg-outline);
+  font:
+    700 14px/1.4 system-ui,
+    sans-serif;
+}
+@media (max-width: 900px) {
+  .jg-pad-upgrade.is-pending {
+    top: 10px;
+    width: min(650px, calc(100% - 150px));
+  }
+}
+@media (max-width: 520px) {
+  .jg-pad-upgrade.is-pending {
+    top: min(18vh, 115px);
+    width: calc(100% - 120px);
+  }
+}
+.jg-pad-upgrade.is-open {
+  z-index: 11;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  gap: 8px;
+  width: min(760px, calc(100% - 28px));
+  max-height: calc(100% - 24px);
+  padding: clamp(10px, 2vmin, 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  border: 2px solid var(--jg-leather);
+  border-radius: 12px;
+  background: var(--jg-parchment);
+  color: var(--jg-outline);
+  font:
+    500 16px/1.4 system-ui,
+    sans-serif;
+}
+.jg-pad-upgrade.is-open strong {
+  font-size: 19px;
+}
+.jg-pad-upgrade.is-open #upgradeHolder,
+.jg-pad-upgrade.is-pending #upgradeHolder {
+  position: static;
+  width: auto;
+  margin: 0;
+}
+.jg-pad-upgrade.is-open #upgradeHolder {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 6px;
+}
+.jg-pad-upgrade.is-pending #upgradeHolder {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.jg-pad-upgrade.is-open #upgradeHolder .actionBarItem,
+.jg-pad-upgrade.is-pending #upgradeHolder .actionBarItem {
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: auto;
+}
+.jg-pad-upgrade.is-open #upgradeHolder .actionBarItem {
+  width: 100%;
+  height: 80px;
+}
+.jg-pad-upgrade.is-pending #upgradeHolder .actionBarItem {
+  width: 44px;
+  height: 44px;
+}
+.jg-pad-upgrade-desc,
+.jg-pad-upgrade-help {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.jg-pad-upgrade-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-top: 1px solid var(--jg-leather);
+  padding-top: 5px;
+  font-size: 15px;
+}
+.jg-pad-upgrade.is-open .jg-pad-upgrade-guide,
+.jg-pad-upgrade.is-pending
+  > :not(#upgradeHolder, .jg-pad-upgrade-guide, .jg-pad-hint) {
+  display: none;
+}
+#gameUI:has(.jg-pad-upgrade:is(.is-open, .is-pending)) #upgradeCounter {
+  visibility: hidden;
+}
+
+.jg-pad-upgrade-help kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--jg-straw-light);
+  color: var(--jg-outline);
+  font:
+    700 0.95em system-ui,
+    sans-serif;
+}
+#gameUI:has(.jg-pad-upgrade.is-open) #itemInfoHolder {
+  visibility: hidden;
+}
+
+/* The in-play hints and pending upgrade cards share one layout. The guide
+   can wrap without covering a card or changing the active selection panel. */
+.jg-pad-upgrade.is-pending > .jg-pad-hint:not([hidden]) {
+  position: static;
+  transform: none;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 8px;
+  gap: 4px 9px;
+  box-sizing: border-box;
+  font-size: 14px;
+}
+.jg-pad-upgrade-info {
+  min-height: calc(19px * 1.4 + 16px * 2.8);
+}
+@media (max-width: 900px), (max-height: 520px) {
+  .jg-pad-upgrade.is-open {
+    width: min(710px, calc(100% - 28px));
+  }
+  .jg-pad-upgrade.is-open #upgradeHolder {
+    grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  }
+  .jg-pad-upgrade.is-open #upgradeHolder .actionBarItem {
+    height: 60px;
+  }
+}
+@media (max-width: 520px) {
+  .jg-pad-upgrade.is-pending > .jg-pad-hint:not([hidden]) {
+    font-size: 12px;
+  }
+}
+
+.jg-pad-upgrade .jg-pad-upgrade-desc {
+  font:
+    500 16px/1.4 system-ui,
+    sans-serif;
+}

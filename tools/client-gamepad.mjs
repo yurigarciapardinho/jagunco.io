@@ -172,12 +172,17 @@ export function createGamepadInput({
     const rising = i => down[i] && !previous[i];
     const pressed = mapped.find(rising);
     const change = surface !== lastSurface;
+    const returningFromUpgrades =
+      canPlay && !surface && lastSurface === "upgrades";
     if (change) {
       lastSurface = surface;
       navArmed = false;
       heldDirection = undefined;
     }
     if (pressed !== undefined) onActive();
+    // Upgrades temporarily own the inputs of an already active player.
+    // Device resets still require neutral because they clear armed and lastSurface.
+    if (armed && returningFromUpgrades) playArmed = true;
     if (armed && surface) {
       clearPlay();
       const dir = down[12]
@@ -273,7 +278,10 @@ export function createGamepadInput({
         rising(profile.play[k])
       );
       if (action) onAction(action);
-      const nextAttack = down[profile.play.attack];
+      // A button held through a transition can only continue an attack that
+      // was started here. It cannot start a new one without a fresh press.
+      const attackButton = profile.play.attack;
+      const nextAttack = attacking ? down[attackButton] : rising(attackButton);
       if (attacking !== nextAttack) {
         attacking = nextAttack;
         onAttack();

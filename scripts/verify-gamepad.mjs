@@ -262,7 +262,11 @@ try {
         Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 1
       );
     };
+    const previewSize = width > 900 && height > 520 ? 60 : 46;
     for (const card of await cards.all()) {
+      const bounds = await card.boundingBox();
+      assert.equal(bounds.width, previewSize, "Pending upgrade card width");
+      assert.equal(bounds.height, previewSize, "Pending upgrade card height");
       assert.ok(
         !(await overlap(hints, card)),
         "Play hints overlap an upgrade card"
@@ -331,7 +335,55 @@ try {
       height
     );
   }
+  const playerX = async () => {
+    const line = (await consoleCommand("players")).find(value =>
+      value.includes(" qwe ")
+    );
+    const match = /alive at ([\d.]+),/.exec(line ?? "");
+    assert.ok(match, "The synthetic player is alive on the test server");
+    return Number(match[1]);
+  };
+  const resumeWithSticks = async button => {
+    await consoleCommand("tp qwe 5000 3000");
+    const before = await playerX();
+    await page.evaluate(closeButton => {
+      const pad = window.fixturePad;
+      pad.axes = [1, 0, 0, -1];
+      // LT is the remapped attack in this browser session.
+      pad.buttons[6] = { value: 1, pressed: true };
+      pad.buttons[closeButton] = { value: 1, pressed: true };
+    }, button);
+    try {
+      await panel.waitFor({ state: "hidden" });
+      await frames(button, false);
+      let after = before;
+      for (let i = 0; i < 20; i++) {
+        after = await playerX();
+        if (after > before + 10) break;
+        await frames(null, false, 4);
+      }
+      assert.ok(
+        after > before + 10,
+        "Server position must change while both sticks stay held: " +
+          before +
+          " → " +
+          after
+      );
+    } finally {
+      await page.evaluate(() => {
+        const pad = window.fixturePad;
+        pad.axes = [0, 0, 0, 0];
+        pad.buttons[6] = { value: 0, pressed: false };
+      });
+      await frames(button, false);
+    }
+  };
   await page.setViewportSize({ width: 1366, height: 768 });
+  await press(12);
+  await panel.waitFor();
+  await resumeWithSticks(1);
+  assert.match(await pending.textContent(), /\(4\)/);
+  console.log("PASS server movement resumes with both sticks held on B");
   await press(12);
   await frames(0, true, 18);
   await panel
@@ -364,8 +416,10 @@ try {
   const windmillId = await page
     .locator("#upgradeHolder .jg-pad-focus")
     .getAttribute("id");
-  await press(0);
-  await panel.waitFor({ state: "hidden" });
+  await resumeWithSticks(0);
+  console.log(
+    "PASS server movement resumes with both sticks held after final confirmation"
+  );
   await page
     .locator("#" + windmillId.replace("upgradeItem", "actionBarItem"))
     .waitFor();

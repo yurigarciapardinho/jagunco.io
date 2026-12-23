@@ -253,7 +253,7 @@ test("custom trigger hysteresis, independent menu binding and stick threshold", 
   assert.deepEqual(ops, [true, false, "accept"]);
 });
 
-test("upgrade shortcut releases gameplay and requires neutral input on return", () => {
+test("leaving upgrades resumes both sticks immediately but requires a new attack press", () => {
   const { pad, input, set, events } = setup();
   const update = (surface = "", canUpgrade = true) =>
     input.update([pad], {
@@ -280,14 +280,69 @@ test("upgrade shortcut releases gameplay and requires neutral input on return", 
   ]);
   update("upgrades");
   set(12, 0);
+  pad.axes = [0, 1, -1, 0];
   update("upgrades");
+  assert.equal(input.move, null);
+  assert.equal(input.aim, null);
+  update();
+  assert.equal(input.move, Math.PI / 2);
+  assert.equal(input.aim, Math.PI);
+  assert.equal(input.attacking, false);
   update();
   assert.equal(input.attacking, false);
-  assert.equal(input.move, null);
   set(7, 0);
-  pad.axes[0] = 0;
   update();
   set(7, 1);
   update();
   assert.equal(input.attacking, true);
+});
+
+test("closing upgrades with a remapped action held does not attack or select twice", () => {
+  const { pad, set } = setup();
+  const actions = [];
+  const attacks = [];
+  const profile = padProfile();
+  bindPad(profile, "play", "attack", 1);
+  bindPad(profile, "play", "food", 0);
+  const input = createGamepadInput({
+    profile,
+    onMove() {},
+    onAttack: () => attacks.push(input.attacking),
+    onAction: action => actions.push(action),
+  });
+  const update = (surface = "") =>
+    input.update([pad], { canPlay: !surface, canMenu: !surface, surface });
+  update();
+  update();
+  update("upgrades");
+  set(0, 1);
+  set(1, 1);
+  update("upgrades");
+  pad.axes = [-1, 0, 0, -1];
+  update();
+  assert.equal(input.move, Math.PI);
+  assert.equal(input.aim, -Math.PI / 2);
+  assert.deepEqual(actions, []);
+  assert.deepEqual(attacks, []);
+  set(0, 0);
+  set(1, 0);
+  update();
+  set(0, 1);
+  set(1, 1);
+  update();
+  assert.deepEqual(actions, ["food"]);
+  assert.deepEqual(attacks, [true]);
+});
+
+test("disconnect during upgrades preserves the neutral requirement on reentry", () => {
+  const { pad, set, input, tick } = setup();
+  input.update([pad], { surface: "upgrades" });
+  input.disconnect(pad.index);
+  pad.axes = [1, 0, 0, -1];
+  set(7, 1);
+  tick();
+  tick();
+  assert.equal(input.move, null);
+  assert.equal(input.aim, null);
+  assert.equal(input.attacking, false);
 });
